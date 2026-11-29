@@ -19,9 +19,15 @@
   --muted: #566878;
   --line: #d3dce3;
   --accent: #0b6585;
+  --accent2: #12866a;
   --accent-soft: #e1eef3;
   --ok: #1f8a5b;
   --chip: #ffffff;
+  --hero-bg: #08111b;
+  --hero-fg: #e8f0f6;
+  --hero-muted: #9db0c1;
+  --hero-accent: #5cc8e6;
+  --hero-accent2: #46e0b0;
   --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -29,13 +35,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0d141a; --surface: #141e26; --fg: #e2e9ee; --muted: #93a4b2;
-    --line: #26343f; --accent: #5cc1de; --accent-soft: #173240; --chip: #e4eaee; --ok: #4cc48c;
+    --line: #26343f; --accent: #5cc1de; --accent2: #46e0b0; --accent-soft: #173240; --chip: #e4eaee; --ok: #4cc48c;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d141a; --surface: #141e26; --fg: #e2e9ee; --muted: #93a4b2;
-  --line: #26343f; --accent: #5cc1de; --accent-soft: #173240; --chip: #e4eaee; --ok: #4cc48c;
+  --line: #26343f; --accent: #5cc1de; --accent2: #46e0b0; --accent-soft: #173240; --chip: #e4eaee; --ok: #4cc48c;
   color-scheme: dark;
 }
 
@@ -59,13 +65,40 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 }
 
 /* ---------- Masthead ---------- */
-header.mast { padding-block: 64px 40px; border-bottom: 1px solid var(--line); }
-.intro { display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; align-items: start; }
+/* The masthead is a deliberately dark "control room" band in both themes:
+   it re-scopes the page tokens so everything inside reads light-on-dark. */
+header.mast {
+  --bg: var(--hero-bg); --fg: var(--hero-fg); --muted: var(--hero-muted);
+  --accent: var(--hero-accent); --accent-soft: rgba(92, 193, 222, 0.14);
+  --surface: rgba(255, 255, 255, 0.045); --line: rgba(160, 200, 225, 0.16);
+  --ok: #4cd893;
+  color-scheme: dark;
+  position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(70, 224, 176, 0.16), transparent 60%),
+    radial-gradient(800px 500px at 0% 110%, rgba(92, 193, 222, 0.16), transparent 60%),
+    var(--hero-bg);
+  color: var(--fg);
+}
+#net {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+.mast-inner { padding-block: 72px 48px; }
+.mast-inner > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.mast-inner > :nth-child(2) { animation-delay: .08s; }
+.mast-inner > :nth-child(3) { animation-delay: .16s; }
+.mast-inner > :nth-child(4) { animation-delay: .24s; }
+@keyframes rise { from { transform: translateY(14px); } to { transform: none; } }
+
+.intro { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: start; }
 .intro > * { min-width: 0; }
+.photo-ring {
+  width: 200px; height: 200px; max-width: 100%; margin-top: 4px;
+}
 .photo {
-  width: 184px; height: 184px; max-width: 100%; border-radius: 50%; object-fit: cover; display: block;
-  border: 4px solid var(--surface); box-shadow: 0 0 0 1px var(--line);
-  margin-top: 8px;
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
 }
 .status {
   display: inline-flex; align-items: center; gap: 8px;
@@ -91,7 +124,14 @@ h1 {
   letter-spacing: -0.02em;
   margin: 18px 0 16px;
   text-wrap: balance;
+  background: linear-gradient(100deg, var(--hero-fg) 0%, var(--hero-fg) 35%, var(--hero-accent) 60%, var(--hero-accent2) 80%, var(--hero-fg) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: sheen 9s ease-in-out infinite alternate;
+  padding-bottom: 0.06em;
 }
+@keyframes sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 .role {
   font-family: var(--display);
   font-variation-settings: "wdth" 100;
@@ -133,6 +173,7 @@ h1 {
   display: grid; grid-template-columns: repeat(4, 1fr);
   border: 1px solid var(--line); border-radius: 6px;
   background: var(--surface); margin-top: 36px; overflow: hidden;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .stat { padding: 16px 18px; border-left: 1px solid var(--line); min-width: 0; }
 .stat:first-child { border-left: 0; }
@@ -170,6 +211,20 @@ section.row > * { min-width: 0; }
   text-transform: lowercase; letter-spacing: 0.02em; padding-top: 4px;
 }
 .label::before { content: "# "; color: var(--muted); }
+
+/* Hover glow shared by cards */
+.proj, .post { position: relative; transition: border-color .2s, box-shadow .25s, transform .2s; }
+.proj:hover, .post:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 10px 40px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translateY(-3px);
+}
+.proj::before {
+  content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(var(--accent), var(--accent2));
+  transform: scaleY(0.25); transform-origin: top; transition: transform .35s ease;
+}
+.proj:hover::before { transform: scaleY(1); }
 h2 {
   font-family: var(--display); font-variation-settings: "wdth" 110;
   font-size: 1.5rem; font-weight: 700; margin: 0 0 6px; line-height: 1.25;
@@ -200,9 +255,14 @@ h3 {
 .logo {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   padding: 14px 8px 10px; border: 1px solid var(--line); border-radius: 6px;
-  background: var(--surface); transition: border-color .15s, transform .15s;
+  background: var(--surface); transition: border-color .15s, transform .2s, box-shadow .25s;
 }
-.logo:hover { border-color: var(--accent); transform: translateY(-2px); }
+.logo:hover {
+  border-color: var(--accent); transform: translateY(-3px);
+  box-shadow: 0 8px 26px -10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.logo .chip { transition: transform .25s cubic-bezier(.2,.8,.2,1.4); }
+.logo:hover .chip { transform: scale(1.08); }
 .logo { position: relative; }
 .logo:has(.yrs) { border-color: var(--accent); }
 .yrs {
@@ -260,7 +320,7 @@ h3 {
 .post {
   display: grid; gap: 6px; text-decoration: none; color: var(--fg);
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-  padding: 22px 26px; transition: border-color .15s;
+  padding: 22px 26px;
 }
 .post:hover { border-color: var(--accent); }
 .post-src { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
@@ -301,9 +361,9 @@ footer { padding-block: 32px 48px; font-family: var(--mono); font-size: 12px; co
 
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
-  header.mast { padding-block: 40px 32px; }
+  .mast-inner { padding-block: 40px 32px; }
   .intro { grid-template-columns: 1fr; }
-  .photo { width: 112px; height: 112px; order: -1; margin-top: 0; }
+  .photo-ring { width: 120px; height: 120px; order: -1; margin-top: 0; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -314,14 +374,17 @@ footer { padding-block: 32px 48px; font-family: var(--mono); font-size: 12px; co
   .ticks span:nth-child(even) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .status .dot { animation: none; }
+  .status .dot, .mast-inner > *, h1 { animation: none; }
+  .proj, .post, .logo, .logo .chip, .proj::before { transition: none; }
+  .proj:hover, .post:hover, .logo:hover, .logo:hover .chip { transform: none; }
 }
 </style>
 
 </head>
 <body style="margin:0">
-<div class="wrap">
-  <header class="mast">
+<header class="mast">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap mast-inner">
    <div class="intro">
     <div>
     <div class="status"><span class="dot" aria-hidden="true"></span>Senior Software Engineer · Kitware, Inc.</div>
@@ -329,7 +392,7 @@ footer { padding-block: 32px 48px; font-family: var(--mono); font-size: 12px; co
     <p class="role">Site reliability &amp; cloud infrastructure <span>for research computing</span></p>
     <p class="lede">I run the production platforms behind Spack, the HPC package manager used by national labs and supercomputing centers, and the DANDI Archive, a petabyte-scale neuroscience data platform. My work covers Kubernetes, Terraform, observability, and incident response, along with full-stack feature work when the platform needs it.</p>
     </div>
-    <img class="photo" src="photo.jpg" alt="Portrait of Jacob Nesbitt" width="184" height="184">
+    <div class="photo-ring"><img class="photo" src="photo.jpg" alt="Portrait of Jacob Nesbitt" width="184" height="184"></div>
    </div>
 
     <div class="contact">
@@ -350,7 +413,10 @@ footer { padding-block: 32px 48px; font-family: var(--mono); font-size: 12px; co
           <div><dt>Kubernetes</dt><dd>4+ yrs</dd></div>
         </dl></div>
     </div>
-  </header>
+  </div>
+</header>
+
+<div class="wrap">
 
   <section class="row" id="writing">
     <div class="label">writing</div>
@@ -474,6 +540,80 @@ footer { padding-block: 32px 48px; font-family: var(--mono); font-size: 12px; co
 </div>
 
 <script>
+/* Masthead backdrop: slowly drifting cluster nodes and their links. */
+(function () {
+  var c = document.getElementById('net');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var W = 0, H = 0, nodes = [], onScreen = true;
+  var LINK = 150;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function size() {
+    var r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.max(18, Math.min(72, Math.round(W * H / 15000)));
+    nodes = [];
+    for (var i = 0; i < n; i++) {
+      nodes.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+        big: Math.random() < 0.14
+      });
+    }
+  }
+
+  function frame(move) {
+    ctx.clearRect(0, 0, W, H);
+    var i, j, a, b, dx, dy, d;
+    if (move) {
+      for (i = 0; i < nodes.length; i++) {
+        a = nodes[i]; a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1;
+        if (a.y < 0 || a.y > H) a.vy *= -1;
+      }
+    }
+    ctx.lineWidth = 1;
+    for (i = 0; i < nodes.length; i++) {
+      for (j = i + 1; j < nodes.length; j++) {
+        a = nodes[i]; b = nodes[j]; dx = a.x - b.x; dy = a.y - b.y;
+        d = Math.sqrt(dx * dx + dy * dy);
+        if (d < LINK) {
+          ctx.strokeStyle = 'rgba(130,190,220,' + ((1 - d / LINK) * 0.22).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    for (i = 0; i < nodes.length; i++) {
+      a = nodes[i];
+      var r = a.big ? 2.6 : 1.5;
+      ctx.fillStyle = a.big ? 'rgba(92,200,230,0.85)' : 'rgba(170,215,235,0.5)';
+      ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  function loop() {
+    if (onScreen && !document.hidden) frame(true);
+    requestAnimationFrame(loop);
+  }
+
+  size();
+  if (reduce) { frame(false); }
+  else {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(c);
+    }
+    requestAnimationFrame(loop);
+  }
+  var t;
+  window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { size(); if (reduce) frame(false); }, 150);
+  });
+})();
+
 /* Inside the claude.ai viewer, plain download links are blocked, so route the
    Download button through the viewer's save prompt. On a normal host
    window.claude is absent and the link downloads as usual. */
